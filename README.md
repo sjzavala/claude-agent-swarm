@@ -74,7 +74,51 @@ not *which is best* but **what's the cheapest option I can't distinguish from th
 > **Recommended: `single`** — its quality range overlaps `fanout-verify`'s, at 92% lower
 > median cost — the extra spend has not been shown to buy anything.
 
-*(Shape of the output, not a measured result — real numbers go here once a full run lands.)*
+*(Shape of the output, not a measured result — see below for what the first real run actually did.)*
+
+## The first run found three flaws in this benchmark
+
+3 strategies × 3 trials against `borrower-search`, Opus 5, $13.24, 28 minutes. It produced a
+tidy leaderboard that should not be believed, and finding out why was worth more than the
+result would have been.
+
+| Strategy | F1 (median) | Range | Precision | Recall | Cost | Failed |
+|---|---|---|---|---|---|---|
+| `single` | 90% | 82–95% | 91% | 90% | $0.49 | — |
+| `judge-panel` | 82% | 78–89% | 100% | 70% | $1.81 | — |
+| `fanout-verify` | 0% | 0–90% | 0% | 0% | $2.11 | 2 |
+
+**1. The baseline had a handicap the swarms didn't.** `single` never came near its $2 ceiling
+(max $0.985). Both multi-agent strategies were throttled by it — `fanout-verify` was killed
+outright twice, and `judge-panel` was handed $2 split four ways, so each panelist got **$0.50**
+to do the same job the baseline got $2 for. *Fixed: budget is per agent. More agents cost more
+in total, which belongs on the cost axis rather than disguised as a quality result.*
+
+**2. The partial failure was silent.** `combine()` accepted `ok: calls.some(...)`, so a panel
+whose members had been killed still reported a healthy trial — it produced an answer, nothing
+looked wrong, and its recall was quietly depressed by input that never arrived. *Fixed: every
+call must succeed, with `partial` and `budgetExhausted` tracked separately, and the report now
+prints a "this comparison is not fair" banner above any leaderboard where the cap did the
+killing.*
+
+**3. Precision assumes a closed world — still open.** The one surviving `fanout-verify` trial
+found **10/10**, the only run to get everything including the two `single` kept missing. It was
+marked down for three false positives:
+
+> malformed pagination params return 200 with nonsense · an unparseable `minScore` is silently
+> discarded while the filter box still shows a value · the empty state flashes before any
+> request is made
+
+Those look like real defects that simply aren't in `PLANTED-BUGS.md`. Scoring "not in ground
+truth" as "wrong" punishes the most thorough strategy — and precision was the axis meant to
+keep this honest. Every available fix (an `unplanted` allowlist, scoring only claims that
+contradict the code, demoting precision to a diagnostic) changes what the benchmark *means*, so
+it is deliberately unfixed until that choice is made.
+
+**So the honest state: the harness works, and has not yet produced a comparison worth quoting.**
+The one real signal is that the lens-based fan-out did find all ten bugs, including the two the
+single agent kept missing — whether that survives a fair comparison is exactly what has not
+been measured.
 
 ## The task
 
