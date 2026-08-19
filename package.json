@@ -1,13 +1,13 @@
 {
-  "name": "harness-bench",
+  "name": "claude-agent-swarm",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Benchmark agent orchestration strategies on tasks with deterministic scoring.",
+  "description": "Run one Claude agent, then a swarm of them, on the same task — and measure whether the extra agents earned their keep.",
   "license": "MIT",
   "author": "Seve Zavala",
   "bin": {
-    "harness-bench": "./src/cli.mjs"
+    "claude-agent-swarm": "./src/cli.mjs"
   },
   "scripts": {
     "test": "node --test 'src/**/*.test.mjs'",

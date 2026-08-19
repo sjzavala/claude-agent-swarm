@@ -58,6 +58,8 @@ export async function runBenchmark({ task, strategies, trials = 3, model, budget
       const trial = {
         n: i + 1,
         ok: run.ok,
+        partial: run.partial ?? false,
+        budgetExhausted: run.budgetExhausted ?? false,
         ...scored,
         costUsd: run.costUsd,
         durationMs: run.durationMs,
@@ -69,6 +71,7 @@ export async function runBenchmark({ task, strategies, trials = 3, model, budget
       onEvent({ type: 'trial:done', strategy: strategy.name, trial });
     }
 
+    entry.budgetExhausted = entry.trials.filter((t) => t.budgetExhausted).length;
     results.push(entry);
     onEvent({ type: 'strategy:done', strategy: strategy.name, entry });
   }

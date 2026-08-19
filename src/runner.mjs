@@ -149,12 +149,22 @@ export function parseLooseJson(text) {
  * max of its parts, and latency is one of the three axes being compared.
  */
 export function combine(calls, durationMs) {
+  const failed = calls.filter((c) => !c.ok);
+  const errors = failed.map((c) => c.error).filter(Boolean);
   return {
-    ok: calls.some((c) => c.ok),
+    // Every call must succeed. An earlier version accepted `some`, which let a panel whose
+    // members had been killed mid-run report itself as a healthy trial — the strategy
+    // produced an answer, so nothing looked wrong, and its recall was quietly depressed by
+    // input it never received. A partial failure is a failure with extra steps.
+    ok: failed.length === 0,
+    partial: failed.length > 0 && failed.length < calls.length,
     costUsd: calls.reduce((sum, c) => sum + c.costUsd, 0),
     durationMs,
     turns: calls.reduce((sum, c) => sum + c.turns, 0),
     calls: calls.length,
-    errors: calls.filter((c) => !c.ok).map((c) => c.error).filter(Boolean),
+    errors,
+    // Budget exhaustion is not the same as the strategy erroring: it means the benchmark's
+    // own ceiling stopped the run. Conflating them scores the cap instead of the harness.
+    budgetExhausted: errors.some((e) => /maximum budget/i.test(e)),
   };
 }

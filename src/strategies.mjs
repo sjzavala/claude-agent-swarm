@@ -125,7 +125,19 @@ export const judgePanel = {
   async run({ task, model, budgetUsd }) {
     const startedAt = Date.now();
     const n = judgePanel.panelists;
-    const perCall = budgetUsd ? budgetUsd / (n + 1) : undefined;
+
+    // The budget is PER AGENT, not a total split between them.
+    //
+    // Dividing a fixed total handicapped this strategy by construction: each panelist does
+    // the same job as the `single` baseline, so giving it a quarter of the baseline's
+    // allowance measures the division, not the design. The first run of this benchmark did
+    // exactly that — panelists were killed at $0.50 while `single` ran to completion on
+    // $2 — and the strategy's recall was depressed by input that never arrived.
+    //
+    // A strategy that runs more agents therefore costs more in total, which is the honest
+    // accounting: that cost shows up on the cost axis, where it belongs, instead of being
+    // disguised as a quality result.
+    const perCall = budgetUsd;
 
     const panel = await Promise.all(
       Array.from({ length: n }, (_, i) =>

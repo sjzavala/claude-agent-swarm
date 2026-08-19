@@ -23,6 +23,21 @@ export function renderReport(benchmark, { neverFound = [] } = {}) {
     lines.push(`**No separation.** ${verdict.reason}.`);
   }
 
+  // A run where the cap did the killing is measuring the cap. Say so above the table,
+  // because a leaderboard with a zero in it looks like a finding and reads as one.
+  const capped = results.filter((e) => e.budgetExhausted > 0);
+  if (capped.length > 0) {
+    lines.push(
+      '',
+      '> ⚠️ **This comparison is not fair.** ' +
+        capped
+          .map((e) => `\`${e.strategy}\` hit the per-agent budget ceiling on ${e.budgetExhausted} of ${e.trials.length} trials`)
+          .join('; ') +
+        '. A trial the benchmark stopped is not a strategy that failed, and it scores zero either way — ' +
+        'so these numbers partly measure `--budget`. Raise it until nothing is capped, then re-run.',
+    );
+  }
+
   if (recommendation) {
     lines.push(
       '',

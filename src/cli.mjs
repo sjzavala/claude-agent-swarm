@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
- * harness-bench — does the extra orchestration actually help?
+ * claude-agent-swarm — does the extra orchestration actually help?
  *
- *   harness-bench --repo ../borrower-search
- *   harness-bench --repo ../borrower-search --strategies fanout-verify --trials 1
- *   harness-bench --repo ../borrower-search --dry-run
+ *   claude-agent-swarm --repo ../borrower-search
+ *   claude-agent-swarm --repo ../borrower-search --strategies fanout-verify --trials 1
+ *   claude-agent-swarm --repo ../borrower-search --dry-run
  *
  * Real agents cost real money, so `--dry-run` prints the plan and an estimate and exits.
  * Run it first.
@@ -116,7 +116,7 @@ async function main() {
   );
 }
 
-const HELP = `harness-bench — does the extra orchestration actually help?
+const HELP = `claude-agent-swarm — does the extra orchestration actually help?
 
   --repo <path>         borrower-search checkout (default ../borrower-search)
   --strategies a,b      subset to run (default: all — ${STRATEGIES.map((s) => s.name).join(', ')})
@@ -129,6 +129,6 @@ const HELP = `harness-bench — does the extra orchestration actually help?
 `;
 
 main().catch((error) => {
-  process.stderr.write(`\nharness-bench: ${error.message}\n`);
+  process.stderr.write(`\nclaude-agent-swarm: ${error.message}\n`);
   process.exitCode = 1;
 });

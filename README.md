@@ -1,13 +1,23 @@
-# harness-bench
+# claude-agent-swarm
 
-Run the same task with one Claude agent, then with four, then with a panel of three plus a
-judge — and measure whether the extra agents actually earned their keep.
+Run the same task with **one** Claude agent, then with **nine**, and measure whether the extra
+agents actually earned their keep.
 
 ```bash
 npm install
 node src/cli.mjs --repo ../borrower-search --dry-run   # plan and worst-case spend
 node src/cli.mjs --repo ../borrower-search             # run it
 ```
+
+Built on the [Claude Agent SDK](https://code.claude.com/docs/en/agent-sdk). Every strategy
+below spawns real subagents through `query()`'s programmatic `agents` option — four parallel
+finders with different lenses, a skeptic per finding, a panel of three plus a judge.
+
+> **This measures swarms, it doesn't orchestrate them.** If you want to *run* a large fan-out
+> in production, the SDK's [`Workflow` tool](https://code.claude.com/docs/en/workflows) already
+> does script-driven orchestration at the scale of dozens to hundreds of agents, and this repo
+> deliberately doesn't rebuild it. What's missing from that picture is any way to tell whether
+> the fan-out beat a single agent or just cost six times more. That's what this answers.
 
 ---
 
@@ -64,6 +74,8 @@ not *which is best* but **what's the cheapest option I can't distinguish from th
 > **Recommended: `single`** — its quality range overlaps `fanout-verify`'s, at 92% lower
 > median cost — the extra spend has not been shown to buy anything.
 
+*(Shape of the output, not a measured result — real numbers go here once a full run lands.)*
+
 ## The task
 
 [`borrower-search`](https://github.com/sjzavala/borrower-search) is a QA sandbox with exactly
@@ -113,13 +125,13 @@ Ground truth has its own tests: every bug is matched from the phrasing a compete
 would actually use, not from its own summary — matchers tuned to their own summary pass the
 suite and fail every real run.
 
-## Built on
+## Also worth knowing
 
-The [Claude Agent SDK](https://code.claude.com/docs/en/agent-sdk) (`query()` with programmatic
-`agents`). Note the SDK also ships a [`Workflow` tool](https://code.claude.com/docs/en/workflows)
-for script-driven orchestration at the scale of dozens to hundreds of agents — if you want to
-*run* a large fan-out rather than *measure* one, reach for that first. This repo deliberately
-doesn't rebuild it.
+Subagents are defined programmatically via `query()`'s `agents` option, not as
+`.claude/agents/*.md` files, so a strategy is entirely described by its entry in
+`src/strategies.mjs` and doesn't depend on anything in your filesystem. `settingSources: []`
+for the same reason: no CLAUDE.md, no personal settings, no project skills. A benchmark whose
+result depends on whose laptop ran it isn't measuring the harness.
 
 ## License
 
