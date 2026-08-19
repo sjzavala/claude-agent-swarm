@@ -27,7 +27,16 @@ export const PLANTED_BUGS = [
     summary: 'Search is case-sensitive, so a lowercase query returns nothing',
     severity: 'high',
     file: 'server/routes.js',
-    matches: [/case[- ]?sensitiv/i, /lowercase.{0,40}(no|zero|0)\s*result/i, /\.includes\(query\).{0,40}case/i],
+    matches: [
+      /case[- ]?sensitiv/i,
+      /lowercase.{0,40}(no|zero|0)\s*result/i,
+      // Post-Postgres the construct is `LIKE` where `ILIKE` was meant; pre-migration it was
+      // `.includes(query)`. Both spellings stay accepted so a finding is scored on the
+      // defect it identified, not on which era of the source it happened to read.
+      /\bILIKE\b/i,
+      /\bLIKE\b.{0,40}case/i,
+      /\.includes\(query\)/,
+    ],
   },
   {
     id: 'BUG-2',
@@ -44,6 +53,8 @@ export const PLANTED_BUGS = [
     matches: [
       /off[- ]by[- ]one/i,
       /limit\s*-\s*1/i,
+      /\bLIMIT\b.{0,30}\bOFFSET\b/i,
+      /\bslice\(/,
       /(drop|skip|miss|lose|omit)\w*\s+(one|1|a|the last)?\s*(record|row|borrower|result|item)/i,
       /(only|just)\s+(9|nine)\s+(record|row|result)/i,
     ],
@@ -71,7 +82,13 @@ export const PLANTED_BUGS = [
     summary: 'Loan amount is sorted as text rather than numerically',
     severity: 'high',
     file: 'server/routes.js',
-    matches: [/sort\w*.{0,40}(string|text|lexicograph|alphabet)/i, /localeCompare.{0,40}(number|amount|numeric)/i, /(string|text|lexicograph)\w*.{0,30}sort/i],
+    matches: [
+      /sort\w*.{0,40}(string|text|lexicograph|alphabet)/i,
+      /localeCompare.{0,40}(number|amount|numeric)/i,
+      /(string|text|lexicograph)\w*.{0,30}sort/i,
+      // The migrated form: an explicit cast in the ORDER BY.
+      /::\s*text/i,
+    ],
   },
   {
     id: 'BUG-7',
