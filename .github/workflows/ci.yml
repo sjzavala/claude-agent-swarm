@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    name: Scoring and ranking
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+
+      # The deterministic half — scoring, ranking, admissibility, ground truth — runs with
+      # no key, no network and no spend. That split is the reason CI can guard the part of
+      # this repo where a bug would silently corrupt every published number.
+      - run: node --test 'src/**/*.test.mjs' 'tasks/**/*.test.mjs'
+
+  ground-truth:
+    name: Ground truth is still scoreable
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+
+      # A task whose matchers drift apart from the defects they describe fails quietly:
+      # every strategy's recall drops together, which looks like the agents got worse
+      # rather than like the benchmark did. Assert it explicitly instead.
+      - name: A perfect run still scores 1
+        run: |
+          set -euo pipefail
+          node -e '
+            const { borrowerSearchBugs } = await import("./tasks/borrower-search-bugs.mjs");
+            const { score, perfectFindings, checkOverlap } = await import("./src/score.mjs");
+            const { checkAdmissible } = await import("./src/task.mjs");
+
+            const task = borrowerSearchBugs({ repoPath: "/tmp/does-not-matter" });
+
+            const { admissible, problems } = checkAdmissible(task);
+            if (!admissible) throw new Error("task is not admissible: " + problems.join("; "));
+
+            const collisions = checkOverlap(task);
+            if (collisions.length) throw new Error("overlapping ground truth: " + JSON.stringify(collisions));
+
+            const perfect = score(task, perfectFindings(task));
+            if (perfect.score !== 1) throw new Error("a perfect run scored " + perfect.score + ", not 1");
+
+            console.log("ground truth: " + task.groundTruth.length + " items, no overlap, perfect run scores 1");
+          ' --input-type=module
+
+      - name: The plan is printable without spending anything
+        run: node src/cli.mjs --repo . --dry-run
+
+  actionlint:
+    name: Workflow lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          bash <(curl -sSf https://raw.githubusercontent.com/rhysd/actionlint/main/scripts/download-actionlint.bash)
+          ./actionlint -color

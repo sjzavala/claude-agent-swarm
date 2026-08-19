@@ -1,5 +1,7 @@
 # claude-agent-swarm
 
+[![CI](https://github.com/sjzavala/claude-agent-swarm/actions/workflows/ci.yml/badge.svg)](https://github.com/sjzavala/claude-agent-swarm/actions/workflows/ci.yml)
+
 Run the same task with **one** Claude agent, then with **nine**, and measure whether the extra
 agents actually earned their keep.
 
