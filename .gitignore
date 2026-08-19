@@ -1,0 +1,6 @@
+node_modules/
+.DS_Store
+*.log
+
+# Benchmark output. Real runs cost money; commit the ones worth keeping deliberately.
+results/

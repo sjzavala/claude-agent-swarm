@@ -1,0 +1,19 @@
+{
+  "name": "harness-bench",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Benchmark agent orchestration strategies on tasks with deterministic scoring.",
+  "license": "MIT",
+  "author": "Seve Zavala",
+  "bin": {
+    "harness-bench": "./src/cli.mjs"
+  },
+  "scripts": {
+    "test": "node --test 'src/**/*.test.mjs'",
+    "bench": "node src/cli.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/claude-agent-sdk": "^0.3.235"
+  }
+}
